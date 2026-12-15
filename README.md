@@ -2,7 +2,7 @@
 
 > 一款面向中小学课堂的教育改编游戏：在经典《植物大战僵尸》玩法中融入**拼音及中小学多学科题库**练习，答题才能种植物、答题才能召唤僵尸。
 
-🎮 **在线试玩**：[https://thinheader.github.io/pvz-edu/](https://thinheader.github.io/pvz-edu/)
+🎮 **在线试玩**：[[https://thinheader.github.io/pvz-edu/](https://thinheader.github.io/pvz-edu/](https://pvz-edu-static-h5-d4g1jb85hb61741de.webapps.tcloudbase.com))
 
 ![游戏截图](docs/screenshot.png)
 
