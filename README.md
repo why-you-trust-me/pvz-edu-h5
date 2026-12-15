@@ -35,6 +35,33 @@ cd pvz-edu
 
 推荐使用 Chrome / Edge 浏览器。教室大屏（触屏）同样支持。
 
+### 腾讯云 CloudBase Git 自动部署
+
+发布流程与 `luobo` 一样：先生成静态发布目录，再部署该目录。Windows 的 ZIP 打包脚本不会被腾讯云的 Node.js/Linux 环境自动执行。
+
+在腾讯云项目设置中填写：
+
+| 配置 | 值 |
+| --- | --- |
+| 项目预设框架 | 其他 |
+| 运行时环境 | Node.js 18 |
+| 目标目录（代码目录） | `./` |
+| 安装命令 | `npm ci --include=dev` |
+| 构建命令 | `npm run build` |
+| 部署命令 | `tcb hosting deploy ./dist /pvz-edu` |
+
+将 `package.json`、`package-lock.json` 和 `scripts/build-html5.cjs` 推送到腾讯云关联的仓库与分支后，再触发部署。不要继续使用 `tcb hosting deploy ./ /pvz-edu`，它会发布未构建的源码首页。
+
+构建会验证脚本顺序、资源文件和题库许可证，将六个脚本内嵌到 `dist/index.html`。`dist` 和 `node_modules` 不需要提交；部署时由云端生成。部署后的首页源码应包含 `pvz-build` / `inline-html5-v1` 标记，且不再引用 `js/main.js`。
+
+本地验证：
+
+```powershell
+npm ci --include=dev
+npm run build
+npm test
+```
+
 ### iPad 应用
 
 已提供最低 iOS 13.0 的离线横屏应用源码，支持 iPad 2017。工程生成、Mac/Xcode 编译签名和真机安装步骤见 [ios/README.md](ios/README.md)。Windows 可以准备和验证资源，但不能直接生成签名 IPA。
