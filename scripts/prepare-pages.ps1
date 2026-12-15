@@ -31,6 +31,23 @@ foreach ($name in $scripts) {
     }
 }
 
+$htmlPath = Join-Path $SitePath 'index.html'
+$html = [System.IO.File]::ReadAllText($htmlPath)
+foreach ($name in $scripts) {
+    $reference = '<script src="js/' + $name + '"></script>'
+    if (-not $html.Contains($reference)) {
+        throw "Missing HTML script reference: $name"
+    }
+    $code = [System.IO.File]::ReadAllText((Join-Path $SitePath "js/$name"))
+    $code = [regex]::Replace($code, '</script', '<\/script', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    $replacement = '<script data-inline-source="js/' + $name + '">' + "`n" + $code + "`n</script>"
+    $html = $html.Replace($reference, $replacement)
+}
+[System.IO.File]::WriteAllText($htmlPath, $html, [System.Text.UTF8Encoding]::new($false))
+if ($html.Contains('<script src="js/')) {
+    throw 'The deployment HTML still requires external game scripts.'
+}
+
 $archivePath = Join-Path $root 'pvz-edu-h5-static.zip'
 $resources = @('index.html', 'LICENSE', 'css', 'js', 'images', 'data') | ForEach-Object { Join-Path $SitePath $_ }
 Add-Type -AssemblyName System.IO.Compression
@@ -58,6 +75,7 @@ try {
 } finally {
     $archive.Dispose()
 }
-Write-Output 'PASS: all six scripts match the source and exist in the static site ZIP.'
+Write-Output 'PASS: all six scripts are embedded in index.html and included in the static site ZIP.'
 Write-Output "Static site: $SitePath"
+Write-Output "Upload this HTML to the website root: $htmlPath"
 Write-Output "Upload archive: $archivePath"
